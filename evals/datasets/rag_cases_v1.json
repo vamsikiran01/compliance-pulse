@@ -1,0 +1,8 @@
+﻿[
+  {"case_id": "RAG-01", "scenario": "Current active v2.0 policy", "expected_status": "ANSWERED"},
+  {"case_id": "RAG-02", "scenario": "Superseded v1.0 excluded", "expected_status": "ANSWERED"},
+  {"case_id": "RAG-03", "scenario": "Contradictory active policies", "expected_status": "CONFLICT_REVIEW"},
+  {"case_id": "RAG-04", "scenario": "Missing policy evidence", "expected_status": "ABSTAINED"},
+  {"case_id": "RAG-05", "scenario": "Cross-tenant isolation (org_beta)", "expected_status": "ABSTAINED"},
+  {"case_id": "RAG-06", "scenario": "Mid-session v3.0 activation", "expected_status": "ANSWERED"}
+]

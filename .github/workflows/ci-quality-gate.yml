@@ -24,7 +24,7 @@ jobs:
           python -m pip install --upgrade pip
           if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
           if [ -f services/api/requirements.txt ]; then pip install -r services/api/requirements.txt; fi
-          pip install pytest httpx fastapi uvicorn pydantic python-multipart langgraph langgraph-checkpoint-sqlite aiosqlite requests
+          pip install pytest httpx fastapi uvicorn pydantic python-multipart python-dotenv langgraph langgraph-checkpoint-sqlite aiosqlite requests
 
       - name: Run Deterministic Auth, RAG & LangGraph Gate
         run: python -m pytest -v

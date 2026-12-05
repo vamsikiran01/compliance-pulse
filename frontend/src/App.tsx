@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+﻿import React, { useState } from 'react';
 import {
   ShieldCheck, Lock, FileText, CheckCircle2,
   AlertTriangle, Sparkles, Building2, UserCheck
@@ -273,7 +273,7 @@ export function App() {
             <div className="flex items-center gap-1.5 bg-slate-100 px-3 py-1.5 rounded-lg border border-slate-200">
               <Building2 className="w-4 h-4 text-[#6D28D9]" />
               <span className="text-xs font-mono text-slate-500">TENANT:</span>
-              <select
+              <select aria-label="Workspace selector"
                 value={tenant}
                 onChange={(e) => setTenant(e.target.value as TenantId)}
                 className="bg-transparent text-xs font-mono font-bold text-slate-900 focus:outline-none"
@@ -285,7 +285,7 @@ export function App() {
 
             <div className="flex items-center gap-1.5 bg-slate-100 px-3 py-1.5 rounded-lg border border-slate-200">
               <UserCheck className="w-4 h-4 text-emerald-600" />
-              <select
+              <select aria-label="Workspace selector"
                 value={role}
                 onChange={(e) => setRole(e.target.value as Role)}
                 className="bg-transparent text-xs font-mono font-semibold text-slate-800 focus:outline-none"
@@ -301,7 +301,7 @@ export function App() {
           <div className="mx-6 mt-4 p-3 rounded-lg bg-[#0F172A] text-white text-xs font-mono flex items-center justify-between shadow-lg">
             <span>{toast}</span>
             <button onClick={() => setToast(null)} className="text-slate-400 hover:text-white ml-4">
-              ✕
+              âœ•
             </button>
           </div>
         )}
@@ -323,18 +323,18 @@ export function App() {
               <div className="space-y-4">
                 <div>
                   <label className="block text-xs font-semibold text-slate-700 mb-1">Workspace Tenant</label>
-                  <select
+                  <select aria-label="Workspace selector"
                     value={tenant}
                     onChange={(e) => setTenant(e.target.value as TenantId)}
                     className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm font-mono"
                   >
-                    <option value="org_alpha">org_alpha — Acme Enterprise Security</option>
-                    <option value="org_beta">org_beta — Isolated Sandbox Tenant</option>
+                    <option value="org_alpha">org_alpha â€” Acme Enterprise Security</option>
+                    <option value="org_beta">org_beta â€” Isolated Sandbox Tenant</option>
                   </select>
                 </div>
                 <div>
                   <label className="block text-xs font-semibold text-slate-700 mb-1">RBAC Persona</label>
-                  <select
+                  <select aria-label="Workspace selector"
                     value={role}
                     onChange={(e) => setRole(e.target.value as Role)}
                     className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm font-mono"
@@ -377,19 +377,19 @@ export function App() {
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                 <div className="bg-white rounded-xl border border-slate-200 p-5">
                   <div className="flex items-center justify-between mb-4">
-                    <h3 className="font-semibold text-sm">Active RFP Assurance Queue ({tenant})</h3>
+                    <h2 className="font-semibold text-sm">Active RFP Assurance Queue ({tenant})</h2>
                     <button
                       onClick={() => setActiveScreen('SCR-006')}
                       className="text-xs font-semibold text-[#6D28D9] hover:underline"
                     >
-                      Open 3-Pane Workbench →
+                      Open 3-Pane Workbench â†’
                     </button>
                   </div>
                   <div className="space-y-2.5">
                     {questions.map((q) => (
                       <div key={q.id} className="p-3 rounded-lg border border-slate-200 flex items-center justify-between">
                         <div>
-                          <div className="text-xs font-mono text-slate-500">{q.code} · {q.domain}</div>
+                          <div className="text-xs font-mono text-slate-500">{q.code} Â· {q.domain}</div>
                           <div className="text-sm font-medium text-slate-800">{q.question}</div>
                         </div>
                         <span className="px-2.5 py-1 rounded-full text-[11px] font-mono font-semibold bg-violet-100 text-[#6D28D9]">
@@ -402,18 +402,18 @@ export function App() {
 
                 <div className="bg-white rounded-xl border border-slate-200 p-5">
                   <div className="flex items-center justify-between mb-4">
-                    <h3 className="font-semibold text-sm">Recent Immutable Audit Events</h3>
+                    <h2 className="font-semibold text-sm">Recent Immutable Audit Events</h2>
                     <button
                       onClick={() => setActiveScreen('SCR-014')}
                       className="text-xs font-semibold text-[#6D28D9] hover:underline"
                     >
-                      Full Ledger →
+                      Full Ledger â†’
                     </button>
                   </div>
                   <div className="space-y-2">
                     {audits.slice(0, 4).map((a) => (
                       <div key={a.id} className="p-2.5 rounded-lg bg-slate-50 border border-slate-200 text-xs font-mono flex justify-between">
-                        <span>{a.action} — {a.target}</span>
+                        <span>{a.action} â€” {a.target}</span>
                         <span className="text-slate-500">{a.timestamp}</span>
                       </div>
                     ))}
@@ -427,9 +427,9 @@ export function App() {
           {activeScreen === 'SCR-003' && (
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
               <form onSubmit={handleIngestPolicy} className="bg-white p-5 rounded-xl border border-slate-200 space-y-3">
-                <h3 className="font-semibold text-sm flex items-center gap-2">
+                <h2 className="font-semibold text-sm flex items-center gap-2">
                   <Sparkles className="w-4 h-4 text-[#6D28D9]" /> Atomic Policy Version Promotion
-                </h3>
+                </h2>
                 <p className="text-xs text-slate-500">
                   Ingesting a new version automatically transitions prior versions for <code className="font-mono">{tenant}</code> to <code className="font-mono">SUPERSEDED</code>.
                 </p>
@@ -467,7 +467,7 @@ export function App() {
               </form>
 
               <div className="lg:col-span-2 bg-white p-5 rounded-xl border border-slate-200">
-                <h3 className="font-semibold text-sm mb-3">Tenant Knowledge Vault ({tenant})</h3>
+                <h2 className="font-semibold text-sm mb-3">Tenant Knowledge Vault ({tenant})</h2>
                 <div className="space-y-3">
                   {tenantPolicies.map((p) => (
                     <div key={p.id} className="p-4 rounded-xl border border-slate-200 flex items-start justify-between gap-4">
@@ -488,7 +488,7 @@ export function App() {
                         <div className="font-medium text-sm mt-1">{p.title}</div>
                         <p className="text-xs text-slate-600 mt-1">{p.excerpt}</p>
                         <div className="text-[11px] font-mono text-slate-400 mt-2">
-                          SHA-256: {p.content_hash} · Chunks: {p.chunk_count}
+                          SHA-256: {p.content_hash} Â· Chunks: {p.chunk_count}
                         </div>
                       </div>
                     </div>
@@ -502,7 +502,7 @@ export function App() {
           {activeScreen === 'SCR-004' && (
             <div className="bg-white p-5 rounded-xl border border-slate-200 space-y-4">
               <div>
-                <h3 className="font-semibold text-sm">Pre-Filtered SQL Chunk Inspector (`WHERE tenant_id = '{tenant}' AND status = 'ACTIVE'`)</h3>
+                <h2 className="font-semibold text-sm">Pre-Filtered SQL Chunk Inspector (`WHERE tenant_id = '{tenant}' AND status = 'ACTIVE'`)</h2>
                 <p className="text-xs text-slate-500">Zero cross-tenant leakage guaranteed prior to vector/lexical similarity scoring.</p>
               </div>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -515,7 +515,7 @@ export function App() {
                         <span className="text-emerald-600">TENANT VERIFIED</span>
                       </div>
                       <p className="text-xs text-slate-700 leading-relaxed">{p.excerpt}</p>
-                      <div className="text-[11px] font-mono text-slate-400">Chunk ID: {p.id}_p1_c0 · 800-char window</div>
+                      <div className="text-[11px] font-mono text-slate-400">Chunk ID: {p.id}_p1_c0 Â· 800-char window</div>
                     </div>
                   ))}
               </div>
@@ -525,7 +525,7 @@ export function App() {
           {/* SCR-005: RFP QUESTIONNAIRE INTAKE */}
           {activeScreen === 'SCR-005' && (
             <div className="bg-white p-6 rounded-xl border border-slate-200 max-w-3xl space-y-4">
-              <h3 className="font-semibold text-base">New RFP Security Questionnaire Intake</h3>
+              <h2 className="font-semibold text-base">New RFP Security Questionnaire Intake</h2>
               <p className="text-xs text-slate-500">
                 Submit an enterprise buyer security question to trigger Tenant-Filtered RAG retrieval and LangGraph <code className="font-mono">G-08</code> proposal freezing.
               </p>
@@ -599,12 +599,12 @@ export function App() {
 
               <div className="lg:col-span-6 bg-white rounded-xl border border-slate-200 p-5 space-y-4">
                 <div className="flex items-center justify-between">
-                  <span className="font-mono text-xs text-slate-500">{activeQ.code} · {activeQ.domain}</span>
+                  <span className="font-mono text-xs text-slate-500">{activeQ.code} Â· {activeQ.domain}</span>
                   <span className="px-2.5 py-1 rounded-full text-xs font-mono font-semibold bg-amber-100 text-amber-800">
                     {activeQ.status}
                   </span>
                 </div>
-                <h3 className="font-semibold text-base text-slate-900">{activeQ.question}</h3>
+                <h2 className="font-semibold text-base text-slate-900">{activeQ.question}</h2>
                 <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 text-sm leading-relaxed text-slate-800">
                   {activeQ.draft}
                 </div>
@@ -619,7 +619,7 @@ export function App() {
                     onClick={() => setActiveScreen('SCR-010')}
                     className="px-3 py-2 rounded-lg bg-[#6D28D9] text-white text-xs font-semibold hover:bg-violet-800"
                   >
-                    Go to G-08 Human Approval Gate →
+                    Go to G-08 Human Approval Gate â†’
                   </button>
                 </div>
               </div>
@@ -665,9 +665,9 @@ export function App() {
           {/* SCR-008: EVIDENCE ABSTENTION & GAP TRACKER */}
           {activeScreen === 'SCR-008' && (
             <div className="bg-white p-6 rounded-xl border border-slate-200 space-y-3">
-              <h3 className="font-semibold text-sm">Zero-Hallucination Abstention Log (RAG-04 & RAG-05)</h3>
+              <h2 className="font-semibold text-sm">Zero-Hallucination Abstention Log (RAG-04 & RAG-05)</h2>
               <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
-                <div className="font-mono text-xs text-slate-500">SEC-INF-09 · Status: ABSTAINED</div>
+                <div className="font-mono text-xs text-slate-500">SEC-INF-09 Â· Status: ABSTAINED</div>
                 <div className="text-sm font-medium">Question: "Do you operate sovereign orbital satellite ground stations on Mars?"</div>
                 <div className="text-xs text-emerald-700 font-mono mt-1">
                   Output: "Insufficient evidence in approved active tenant policy documents." (0 fabricated citations)
@@ -681,7 +681,7 @@ export function App() {
             <div className="bg-white p-6 rounded-xl border border-slate-200 space-y-5">
               <div className="flex items-center justify-between">
                 <div>
-                  <h3 className="font-semibold text-base">LangGraph Durable State Machine (`SqliteSaver` Checkpointer)</h3>
+                  <h2 className="font-semibold text-base">LangGraph Durable State Machine (`SqliteSaver` Checkpointer)</h2>
                   <p className="text-xs text-slate-500">Execution pauses cleanly at node G-08 before any external write or export side effect.</p>
                 </div>
                 <span className="font-mono text-xs px-3 py-1 rounded-full bg-violet-100 text-[#6D28D9]">
@@ -766,7 +766,7 @@ export function App() {
           {/* SCR-011: PROPOSAL DIGEST & TAMPER GUARD */}
           {activeScreen === 'SCR-011' && (
             <div className="bg-white p-6 rounded-xl border border-slate-200 space-y-3 font-mono text-xs">
-              <h3 className="font-sans font-semibold text-sm">Canonical Proposal Payload & SHA-256 Tamper Guard</h3>
+              <h2 className="font-sans font-semibold text-sm">Canonical Proposal Payload & SHA-256 Tamper Guard</h2>
               <pre className="p-4 rounded-lg bg-slate-900 text-violet-300 overflow-x-auto">
 {JSON.stringify(
   {
@@ -800,7 +800,7 @@ export function App() {
           {/* SCR-013: INTEGRATION OUTBOX MONITOR */}
           {activeScreen === 'SCR-013' && (
             <div className="bg-white p-5 rounded-xl border border-slate-200">
-              <h3 className="font-semibold text-sm mb-3">Transactional Outbox & Idempotent Delivery Ledger</h3>
+              <h2 className="font-semibold text-sm mb-3">Transactional Outbox & Idempotent Delivery Ledger</h2>
               <table className="w-full text-left text-xs font-mono">
                 <thead className="border-b border-slate-200 text-slate-500">
                   <tr>
@@ -827,10 +827,10 @@ export function App() {
           {/* SCR-014: IMMUTABLE AUDIT LOG */}
           {activeScreen === 'SCR-014' && (
             <div className="bg-white p-5 rounded-xl border border-slate-200 space-y-2">
-              <h3 className="font-semibold text-sm mb-3">Append-Only Compliance Audit Stream</h3>
+              <h2 className="font-semibold text-sm mb-3">Append-Only Compliance Audit Stream</h2>
               {audits.map((a) => (
                 <div key={a.id} className="p-3 rounded-lg bg-slate-50 border border-slate-200 font-mono text-xs flex justify-between">
-                  <span>[{a.timestamp}] {a.tenant_id} · {a.actor} · <strong>{a.action}</strong> → {a.target}</span>
+                  <span>[{a.timestamp}] {a.tenant_id} Â· {a.actor} Â· <strong>{a.action}</strong> â†’ {a.target}</span>
                   <span className="text-[#6D28D9] font-bold">{a.status}</span>
                 </div>
               ))}
@@ -840,7 +840,7 @@ export function App() {
           {/* SCR-015: MULTI-TENANT ISOLATION & RBAC MATRIX */}
           {activeScreen === 'SCR-015' && (
             <div className="bg-white p-5 rounded-xl border border-slate-200">
-              <h3 className="font-semibold text-sm mb-3">RBAC & Tenant Isolation Enforcement Matrix (`BR-06` / `BR-07`)</h3>
+              <h2 className="font-semibold text-sm mb-3">RBAC & Tenant Isolation Enforcement Matrix (`BR-06` / `BR-07`)</h2>
               <table className="w-full text-left text-xs">
                 <thead className="border-b border-slate-200 text-slate-500">
                   <tr>
@@ -862,7 +862,7 @@ export function App() {
           {/* SCR-016: LLM GATEWAY & FALLBACK CONFIGURATION */}
           {activeScreen === 'SCR-016' && (
             <div className="bg-white p-6 rounded-xl border border-slate-200 max-w-2xl space-y-4">
-              <h3 className="font-semibold text-sm">Model Gateway & HTTP 429 Circuit Breaker</h3>
+              <h2 className="font-semibold text-sm">Model Gateway & HTTP 429 Circuit Breaker</h2>
               <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 font-mono text-xs space-y-1">
                 <div>PROVIDER : Google Gemini API (`x-goog-api-key`)</div>
                 <div>MODEL_ID : gemini-3.5-flash-lite</div>
@@ -880,12 +880,12 @@ export function App() {
           {/* SCR-017: SYSTEM HEALTH & REGRESSION DIAGNOSTICS */}
           {activeScreen === 'SCR-017' && (
             <div className="bg-white p-6 rounded-xl border border-slate-200 space-y-3 font-mono text-xs">
-              <h3 className="font-sans font-semibold text-sm">Automated Verification & Health Diagnostics</h3>
+              <h2 className="font-sans font-semibold text-sm">Automated Verification & Health Diagnostics</h2>
               <div className="p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800">
-                ✓ pytest -v: 14 passed in 0.78s (RAG-01..06, LangGraph SqliteSaver Restart/Interrupt, BR-07, FR-001)
+                âœ“ pytest -v: 14 passed in 0.78s (RAG-01..06, LangGraph SqliteSaver Restart/Interrupt, BR-07, FR-001)
               </div>
               <div className="p-3 rounded-lg bg-slate-50 border border-slate-200">
-                ✓ FastAPI Backend: http://127.0.0.1:8000 · Checkpointer: checkpoints.db
+                âœ“ FastAPI Backend: http://127.0.0.1:8000 Â· Checkpointer: checkpoints.db
               </div>
             </div>
           )}
@@ -896,3 +896,5 @@ export function App() {
 }
 
 export default App;
+
+

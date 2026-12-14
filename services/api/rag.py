@@ -1,6 +1,67 @@
-import sqlite3, hashlib, re
+import hashlib
+import math
+import re
+import sqlite3
+from collections import Counter
 from datetime import datetime, timezone
 from services.api.llm import call_llm_json
+
+STOPWORDS = {
+    "the", "and", "for", "with", "that", "this", "from", "into", "have", "has",
+    "are", "was", "were", "how", "what", "when", "where", "who", "why", "which",
+    "your", "you", "our", "all", "any", "can", "does", "did", "not", "but",
+}
+
+SEMANTIC_SYNONYMS = {
+    "scramble": "encrypt",
+    "scrambling": "encrypt",
+    "scrambled": "encrypt",
+    "cipher": "encrypt",
+    "cryptography": "encrypt",
+    "cryptographic": "encrypt",
+    "encrypted": "encrypt",
+    "encryption": "encrypt",
+    "2fa": "mfa",
+    "twofactor": "mfa",
+    "passkey": "mfa",
+    "fido2": "mfa",
+    "webauthn": "mfa",
+    "multifactor": "mfa",
+    "outage": "recovery",
+    "failover": "recovery",
+    "continuity": "recovery",
+    "resilience": "recovery",
+    "disaster": "recovery",
+    "breach": "incident",
+    "compromise": "incident",
+    "purge": "delete",
+    "purged": "delete",
+    "erase": "delete",
+    "erasure": "delete",
+    "shred": "delete",
+    "shredded": "delete",
+    "deletion": "delete",
+    "subprocessor": "vendor",
+    "subprocessors": "vendor",
+    "supplier": "vendor",
+    "thirdparty": "vendor",
+    "pentest": "penetration",
+    "pentesting": "penetration",
+    "stored": "retained",
+    "retain": "retained",
+    "retention": "retained",
+    "storage": "retained",
+}
+
+
+def _semantic_tokens(text: str) -> list[str]:
+    raw = re.findall(r"[a-z0-9]+", text.lower())
+    out = []
+    for tok in raw:
+        if len(tok) <= 2 or tok in STOPWORDS:
+            continue
+        out.append(SEMANTIC_SYNONYMS.get(tok, tok))
+    return out
 
 def init_rag_tables(conn: sqlite3.Connection) -> None:
     conn.executescript('''
@@ -91,25 +152,43 @@ def retrieve_tenant_chunks(conn: sqlite3.Connection, tenant_id: str, question: s
         (tenant_id, tenant_id),
     ).fetchall()
 
-    q_tokens = {w for w in re.findall(r"[a-z0-9]+", question.lower()) if len(w) > 2}
-    scored = []
-    for cid, doc_code, version, page_num, text, title in rows:
-        c_tokens = set(re.findall(r"[a-z0-9]+", text.lower()))
-        overlap = len(q_tokens & c_tokens)
-        if overlap > 0:
-            scored.append((overlap, {
-                "chunk_id": cid,
-                "doc_code": doc_code,
-                "title": title,
-                "version": version,
-                "page_num": page_num,
-                "citation": f"[Source: {doc_code}, {version}, p.{page_num}]",
-                "text": text,
-                "score": round(overlap / max(1, len(q_tokens)), 3),
-            }))
+    q_tokens = _semantic_tokens(question)
+    if not q_tokens or not rows:
+        return []
 
-    scored.sort(key=lambda x: x[0], reverse=True)
-    return [item[1] for item in scored[:top_k]]
+    doc_tokens_list = [_semantic_tokens(r[4]) for r in rows]
+    num_docs = len(rows)
+    df: Counter[str] = Counter()
+    for toks in doc_tokens_list:
+        df.update(set(toks))
+
+    q_tf = Counter(q_tokens)
+    q_vec = {t: (1.0 + math.log(cnt)) * (math.log((num_docs + 1) / (df[t] + 1)) + 1.0) for t, cnt in q_tf.items()}
+    q_norm = math.sqrt(sum(v * v for v in q_vec.values())) or 1.0
+
+    scored = []
+    for (cid, doc_code, version, page_num, text, title), d_toks in zip(rows, doc_tokens_list):
+        d_tf = Counter(d_toks)
+        overlap_terms = set(q_tf.keys()) & set(d_tf.keys())
+        if not overlap_terms:
+            continue
+        d_vec = {t: (1.0 + math.log(cnt)) * (math.log((num_docs + 1) / (df[t] + 1)) + 1.0) for t, cnt in d_tf.items()}
+        d_norm = math.sqrt(sum(v * v for v in d_vec.values())) or 1.0
+        dot = sum(q_vec[t] * d_vec[t] for t in overlap_terms)
+        cosine = dot / (q_norm * d_norm)
+        scored.append((cosine, len(overlap_terms), {
+            "chunk_id": cid,
+            "doc_code": doc_code,
+            "title": title,
+            "version": version,
+            "page_num": page_num,
+            "citation": f"[Source: {doc_code}, {version}, p.{page_num}]",
+            "text": text,
+            "score": round(cosine, 3),
+        }))
+
+    scored.sort(key=lambda x: (x[0], x[1]), reverse=True)
+    return [item[2] for item in scored[:top_k]]
 
 def answer_rfp_question(conn: sqlite3.Connection, tenant_id: str, question: str, use_live_llm: bool = False) -> dict:
     chunks = retrieve_tenant_chunks(conn, tenant_id, question)
@@ -159,4 +238,71 @@ def answer_rfp_question(conn: sqlite3.Connection, tenant_id: str, question: str,
         "citations": citations,
         "chunks": chunks,
         "conflict_detected": conflict,
+    }
+
+
+def list_policy_versions(conn: sqlite3.Connection, tenant_id: str) -> list[dict]:
+    """Return all policy versions for a single tenant, ordered active-first."""
+    init_rag_tables(conn)
+    rows = conn.execute(
+        '''
+        SELECT v.id, v.tenant_id, v.doc_code, v.title, v.version, v.status, v.content_hash, v.created_at,
+               (SELECT COUNT(*) FROM policy_chunks c WHERE c.version_id = v.id AND c.tenant_id = ?) AS chunk_count
+        FROM policy_versions v
+        WHERE v.tenant_id = ?
+        ORDER BY CASE WHEN v.status = 'ACTIVE' THEN 0 ELSE 1 END, v.created_at DESC, v.doc_code ASC
+        ''',
+        (tenant_id, tenant_id),
+    ).fetchall()
+    return [
+        {
+            "version_id": r[0],
+            "tenant_id": r[1],
+            "doc_code": r[2],
+            "title": r[3],
+            "version": r[4],
+            "status": r[5],
+            "content_hash": r[6],
+            "created_at": r[7],
+            "chunk_count": r[8],
+        }
+        for r in rows
+    ]
+
+
+def get_policy_chunks(conn: sqlite3.Connection, tenant_id: str, version_id: str) -> dict | None:
+    """Return policy version metadata and its ordered chunks within the caller's tenant scope."""
+    init_rag_tables(conn)
+    ver = conn.execute(
+        '''
+        SELECT id, tenant_id, doc_code, title, version, status, content_hash, created_at
+        FROM policy_versions
+        WHERE id = ? AND tenant_id = ?
+        ''',
+        (version_id, tenant_id),
+    ).fetchone()
+    if not ver:
+        return None
+    chunks = conn.execute(
+        '''
+        SELECT id, page_num, chunk_idx, text
+        FROM policy_chunks
+        WHERE version_id = ? AND tenant_id = ?
+        ORDER BY page_num ASC, chunk_idx ASC
+        ''',
+        (version_id, tenant_id),
+    ).fetchall()
+    return {
+        "version_id": ver[0],
+        "tenant_id": ver[1],
+        "doc_code": ver[2],
+        "title": ver[3],
+        "version": ver[4],
+        "status": ver[5],
+        "content_hash": ver[6],
+        "created_at": ver[7],
+        "chunks": [
+            {"chunk_id": c[0], "page_num": c[1], "chunk_idx": c[2], "text": c[3]}
+            for c in chunks
+        ],
     }

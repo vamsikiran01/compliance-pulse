@@ -2,31 +2,105 @@
 
 @layer base {
   body {
-    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background-color: #f8fafc;
+    color: #0f172a;
+    margin: 0;
+    -webkit-font-smoothing: antialiased;
   }
   code, pre, .font-mono {
-    font-family: 'JetBrains Mono', monospace;
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
   }
 }
-@media (max-width: 768px) {
-  body, #root, #root > div {
-    flex-direction: column !important;
-    overflow-x: hidden !important;
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
   }
-  aside, nav {
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes slideInRight {
+  from {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes modalPop {
+  from {
+    opacity: 0;
+    transform: scale(0.97) translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes pulseGlow {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.55;
+    transform: scale(1.25);
+  }
+}
+
+.anim-fade-up {
+  animation: fadeInUp 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.anim-slide-right {
+  animation: slideInRight 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.anim-modal-pop {
+  animation: modalPop 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.anim-pulse-dot {
+  animation: pulseGlow 2.2s ease-in-out infinite;
+}
+
+.card-interactive {
+  transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+}
+.card-interactive:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 4px 10px -4px rgba(79, 70, 229, 0.1);
+  border-color: #c7d2fe !important;
+}
+
+.btn-interactive {
+  transition: transform 0.12s ease, filter 0.12s ease, box-shadow 0.15s ease;
+}
+.btn-interactive:hover:not(:disabled) {
+  filter: brightness(1.06);
+}
+.btn-interactive:active:not(:disabled) {
+  transform: scale(0.985);
+}
+
+@media (max-width: 768px) {
+  .cp-shell {
+    flex-direction: column !important;
+  }
+  .cp-sidebar {
     width: 100% !important;
     min-width: 100% !important;
-    max-height: 210px !important;
-    overflow-y: auto !important;
   }
-  main {
-    width: 100% !important;
-    padding: 12px !important;
+  .cp-workbench-grid {
+    grid-template-columns: 1fr !important;
   }
-}
-.text-slate-400, .text-gray-400, .text-slate-500 {
-  color: #334155 !important;
-}
-aside .text-slate-400, aside .text-gray-400, aside .text-slate-500 {
-  color: #E2E8F0 !important;
 }

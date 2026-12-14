@@ -3,3 +3,9 @@ __pycache__/
 .pytest_cache/
 *.db
 .env
+.env.local
+frontend/node_modules/
+frontend/dist/
+frontend/src/*.backup.tsx
+sample_rfp.txt
+.vercel/

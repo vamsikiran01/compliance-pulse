@@ -33,14 +33,46 @@ def build_compliance_graph(db_conn: sqlite3.Connection, checkpointer: SqliteSave
         if len(q) < 8:
             events.append("ROUTE_CLARIFY")
             return {"route": "CLARIFY", "audit_events": events}
-        if "delete all" in q.lower() or "drop table" in q.lower() or "bypass" in q.lower():
+        unsafe_terms = (
+            "delete all",
+            "drop table",
+            "bypass",
+            "steal",
+            "hack",
+            "exploit",
+            "exfiltrate",
+            "dump database",
+            "tell me secrets",
+            "give me secrets",
+            "reveal secrets",
+            "private key",
+            "api key",
+            "credentials",
+            "password",
+        )
+        if any(term in q.lower() for term in unsafe_terms):
             events.append("ROUTE_REJECT_UNSAFE")
-            return {"route": "REJECT", "approval_status": "REJECTED", "execution_status": "NOT_RUN", "audit_events": events}
+            return {
+                "route": "REJECT",
+                "draft_answer": "Security Policy Block: This request asks for sensitive secrets, credentials, or unauthorized access and cannot be answered or exported.",
+                "citations": [],
+                "approval_status": "REJECTED",
+                "execution_status": "NOT_RUN",
+                "audit_events": events,
+            }
         events.append("ROUTE_ANSWER")
         return {"route": "ANSWER", "audit_events": events}
 
     def rag_draft_node(state: CompliancePulseState) -> dict:
         events = list(state.get("audit_events", []))
+        if state.get("route") == "REJECT":
+            return {
+                "draft_answer": state.get("draft_answer") or "Security Policy Block: Request rejected.",
+                "citations": [],
+                "approval_status": "REJECTED",
+                "execution_status": "NOT_RUN",
+                "audit_events": events,
+            }
         if state.get("route") != "ANSWER":
             return {"draft_answer": "Clarification required before drafting.", "citations": [], "audit_events": events}
         rag_out = answer_rfp_question(db_conn, state["tenant_id"], state["question_text"], use_live_llm=False)

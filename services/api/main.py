@@ -8,13 +8,14 @@ from typing import Optional
 from fastapi import Depends, FastAPI, File, Header, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 
-DB_PATH = os.getenv("DB_PATH", "compliance_pulse.db")
+DB_PATH = os.getenv("DB_PATH") or ("/tmp/compliance_pulse.db" if os.getenv("VERCEL") else "compliance_pulse.db")
 
 app = FastAPI(title="CompliancePulse API", version="0.1.0")
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:8501", "http://127.0.0.1:8501"],
+    allow_origins=["*"],
+    allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
@@ -132,16 +133,8 @@ def list_documents(user: dict = Depends(verify_user)):
     finally:
         conn.close()
 
-from fastapi.middleware.cors import CORSMiddleware
 from services.api.day05_routes import router as day05_router
 
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
 app.include_router(day05_router)
 from pathlib import Path
 from fastapi.staticfiles import StaticFiles
